@@ -47,6 +47,6 @@ jobs:
           git add -A && git commit -m "autopilot: new reel draft [skip ci]" || echo "nothing to commit"
           git push || true
 
-      # - name: Post it (only when AUTO_POST=true)
-      #   if: ${{ env.AUTO_POST == 'true' }}
-      #   run: claude -p "Publish out/reel.mp4 to Instagram via the Composio MCP, then wire the CTA keyword."
+       - name: Post it (only when AUTO_POST=true)
+         if: ${{ env.AUTO_POST == 'true' }}
+         run: claude -p "Publish out/reel.mp4 to Instagram via the Composio MCP, then wire the CTA keyword."
