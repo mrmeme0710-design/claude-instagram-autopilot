@@ -28,6 +28,6 @@ cta:
 
 schedule:
   posts_per_day: 1
-  auto_post: false
+  auto_post: true
 
 # Honesty rule: every stat shown on screen must be real/defensible. Never fabricate numbers.
