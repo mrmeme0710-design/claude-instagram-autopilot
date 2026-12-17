@@ -1,20 +1,33 @@
 # Your brand — Claude reads this to generate reels in YOUR voice.
-niche: "AI + Instagram lead-gen for founders"
+niche: "AI Video Monetization & Faceless Content"
+language: "zh-TW"
+handle: "@liuliuliuliuliu0213"
 
-brand:
-  handle: "@yourbusiness"
-  voice: "clear, confident, practical — no hype-spam. Teach something every beat."
-  pillars:
-    - "AI tools that save founders hours"
-    - "faceless content systems"
-    - "lead-gen on autopilot"
+audience:
+  description: "想靠副業或斜槓賺錢的學生、上班族與創作者，希望用 AI 自動化產出 YouTube、Reels 或 Roblox 影片，幾乎不用露臉也不用花大量時間剪輯"
+  pain_points:
+    - "想拍影片賺錢但不想露臉或不會剪輯"
+    - "每天時間很少，沒辦法自己寫腳本、配音、找素材"
+    - "不知道哪些 AI 工具組合真的能穩定產出爆款流量（如 Roblox 故事/跑酷影片、YouTube 無露臉頻道）"
+
+content_pillars:
+  - "AI 自動生成 Roblox 短影音（劇本、配音、剪輯一條龍）"
+  - "YouTube 無露臉自動化頻道（AI 題材挖掘、腳本、視覺生成）"
+  - "零基礎 AI 影音工具實測與省時工作流"
+  - "流量變現拆解（廣告分潤、聯盟行銷、數位商品導流）"
+
+tone:
+  style: "直接、實戰派、節奏快、不講廢話，像懂門路的朋友在分享偷懶神器"
+  avoid:
+    - "過度誇大的保證暴富字眼"
+    - "生硬的翻譯腔或教科書語氣"
 
 cta:
-  keyword: "AUTOMATE"          # the comment word that triggers the DM
-  deliverable: "the 5-tool setup guide (this repo)"
+  default_keyword: "AI"
+  message: "留言「AI」，私訊你這套免露臉影片自動化教學與工具清單"
 
-cadence:
-  timezone: "Asia/Kolkata"
-  slots_per_day: 1             # bump once you trust it
+schedule:
+  posts_per_day: 1
+  auto_post: false
 
 # Honesty rule: every stat shown on screen must be real/defensible. Never fabricate numbers.
