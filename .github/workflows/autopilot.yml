@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      COMPOSIO_API_KEY:  ${{ secrets.COMPOSIO_API_KEY }}
+      COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
       IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
       AUTO_POST: ${{ vars.AUTO_POST }}   # set repo Variable AUTO_POST=true to go hands-free
-   steps:
+    steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
