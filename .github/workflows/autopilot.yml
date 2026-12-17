@@ -1,4 +1,37 @@
-- name: Generate Caption with Free Gemini API
+name: autopilot
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+      IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
+      AUTO_POST: ${{ vars.AUTO_POST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick a random MP4 video from repo
+        run: |
+          VIDEO_FILE=$(ls -1 *.mp4 2>/dev/null | shuf -n 1 || true)
+          if [ -z "$VIDEO_FILE" ]; then
+            echo "Error: No .mp4 files found in repository root."
+            exit 1
+          fi
+          VIDEO_URL="https://raw.githubusercontent.com/${{ github.repository }}/main/${VIDEO_FILE}"
+          echo "Selected video: $VIDEO_FILE"
+          echo "Video URL: $VIDEO_URL"
+          echo "VIDEO_URL=$VIDEO_URL" >> "$GITHUB_ENV"
+
+      - name: Generate Caption with Free Gemini API
         id: gen
         run: |
           echo "Calling Gemini API..."
@@ -22,7 +55,7 @@
                 break 2
               fi
 
-              echo "Model $MODEL attempt $i failed. Response: $RESP"
+              echo "Model $MODEL attempt$i failed. Response: $RESP"
               sleep 3
             done
           done
@@ -40,3 +73,12 @@
             echo "$CAPTION"
             echo "EOF"
           } >> "$GITHUB_ENV"
+
+      - name: Post Reel (only when AUTO_POST=true)
+        if: ${{ env.AUTO_POST == 'true' }}
+        run: |
+          echo "Step 1: Creating Instagram Reel media container..."
+          CREATE_RESP=$(curl -sS -X POST "https://connect.composio.dev/mcp" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -H "Authorization: Bearer $COMPOSIO_API_KEY
