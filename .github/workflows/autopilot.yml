@@ -23,20 +23,17 @@ jobs:
       - name: Generate Caption with Free Gemini API
         id: gen
         run: |
-          echo "Calling Gemini API..."
           PROMPT="請為 Instagram 帳號 @puppyknowai 寫一則簡短、吸引人的狗狗冷知識或AI趣味小知識 Reel 貼文文案（繁體中文，100字以內，結尾加上 3 到 5 個相關 hashtag）。只輸出文案本身，不要有多餘說明。"
 
-          RESP=$(curl -sS --max-time 20 -X POST \
+          RESP=$(curl -sS -X POST \
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}" \
             -H "Content-Type: application/json" \
-            -d "$(jq -n --arg p "$PROMPT" '{contents: [{parts: [{text: $p}]}]}')" || echo "CURL_TIMEOUT_OR_ERROR")
+            -d "$(jq -n --arg p "$PROMPT" '{contents: [{parts: [{text: $p}]}]}')")
 
-          echo "Raw response: $RESP"
-
-          CAPTION=$(echo "$RESP" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || true)
+          CAPTION=$(echo "$RESP" | jq -r '.candidates[0].content.parts[0].text // empty')
 
           if [ -z "$CAPTION" ]; then
-            echo "Error: Failed to generate caption from Gemini API."
+            echo "Gemini API error: $RESP"
             exit 1
           fi
 
@@ -53,7 +50,7 @@ jobs:
         if: ${{ env.AUTO_POST == 'true' }}
         run: |
           echo "Step 1: Creating Instagram Reel media container..."
-          CREATE_RESP=$(curl -sS --max-time 30 -X POST "https://connect.composio.dev/mcp" \
+          CREATE_RESP=$(curl -sS -X POST "https://connect.composio.dev/mcp" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json, text/event-stream" \
             -H "Authorization: Bearer $COMPOSIO_API_KEY" \
@@ -94,7 +91,7 @@ jobs:
           sleep 20
 
           echo "Step 2: Publishing Instagram Reel..."
-          PUBLISH_RESP=$(curl -sS --max-time 30 -X POST "https://connect.composio.dev/mcp" \
+          PUBLISH_RESP=$(curl -sS -X POST "https://connect.composio.dev/mcp" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json, text/event-stream" \
             -H "Authorization: Bearer $COMPOSIO_API_KEY" \
