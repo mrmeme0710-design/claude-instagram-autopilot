@@ -35,6 +35,7 @@ jobs:
           echo "Calling Composio MCP directly (no paid Anthropic API needed)..."
           curl -sS -X POST "https://connect.composio.dev/mcp" \
             -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
             -H "Authorization: Bearer $COMPOSIO_API_KEY" \
             -d '{
               "jsonrpc": "2.0",
