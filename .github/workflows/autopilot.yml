@@ -37,7 +37,7 @@ jobs:
           echo "Calling Gemini API..."
           PROMPT="請為 Instagram 帳號 @puppyknowai 寫一則簡短、吸引人的狗狗冷知識或AI趣味小知識 Reel 貼文文案（繁體中文，100字以內，結尾加上 3 到 5 個相關 hashtag）。只輸出文案本身，不要有多餘說明。"
 
-          MODELS="gemini-3.8-flash gemini-2.5-flash"
+          MODELS="gemini-2.5-flash gemini-3.8-flash"
           CAPTION=""
 
           for MODEL in $MODELS; do
@@ -55,7 +55,7 @@ jobs:
                 break 2
               fi
 
-              echo "Model $MODEL attempt$i failed. Response: $RESP"
+              echo "Model $MODEL attempt $i failed. Response: $RESP"
               sleep 3
             done
           done
@@ -81,4 +81,66 @@ jobs:
           CREATE_RESP=$(curl -sS -X POST "https://connect.composio.dev/mcp" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json, text/event-stream" \
-            -H "Authorization: Bearer $COMPOSIO_API_KEY
+            -H "Authorization: Bearer $COMPOSIO_API_KEY" \
+            -d "$(jq -n \
+              --arg ep "/${IG_BUSINESS_ACCOUNT_ID}/media" \
+              --arg url "$VIDEO_URL" \
+              --arg cap "$CAPTION" \
+              '{
+                jsonrpc: "2.0",
+                id: 1,
+                method: "tools/call",
+                params: {
+                  name: "COMPOSIO_PROXY_EXECUTE",
+                  arguments: {
+                    toolkit_slug: "instagram",
+                    endpoint: $ep,
+                    method: "POST",
+                    body: {
+                      media_type: "REELS",
+                      video_url: $url,
+                      caption: $cap
+                    }
+                  }
+                }
+              }')")
+
+          echo "$CREATE_RESP"
+
+          CREATION_ID=$(echo "$CREATE_RESP" | sed -n 's/^data: //p' | tail -n 1 | jq -r '.result.content[0].text | fromjson | .data.data.id // empty')
+
+          if [ -z "$CREATION_ID" ]; then
+            echo "Error: Failed to extract creation_id."
+            exit 1
+          fi
+
+          echo "Created container ID: $CREATION_ID"
+          echo "Waiting 20 seconds for Instagram to process the video..."
+          sleep 20
+
+          echo "Step 2: Publishing Instagram Reel..."
+          PUBLISH_RESP=$(curl -sS -X POST "https://connect.composio.dev/mcp" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -H "Authorization: Bearer $COMPOSIO_API_KEY" \
+            -d "$(jq -n \
+              --arg ep "/${IG_BUSINESS_ACCOUNT_ID}/media_publish" \
+              --arg cid "$CREATION_ID" \
+              '{
+                jsonrpc: "2.0",
+                id: 2,
+                method: "tools/call",
+                params: {
+                  name: "COMPOSIO_PROXY_EXECUTE",
+                  arguments: {
+                    toolkit_slug: "instagram",
+                    endpoint: $ep,
+                    method: "POST",
+                    body: {
+                      creation_id: $cid
+                    }
+                  }
+                }
+              }')")
+
+          echo "$PUBLISH_RESP"
