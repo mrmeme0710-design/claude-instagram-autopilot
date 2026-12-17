@@ -12,7 +12,6 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
       IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
       AUTO_POST: ${{ vars.AUTO_POST }}
@@ -23,20 +22,6 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install Claude Code
-        run: npm i -g @anthropic-ai/claude-code
-
-      - name: Generate the next reel (research -> script -> build)
-        run: |
-          NICHE=$(grep '^niche:' auto-generate/config.yml | cut -d'"' -f2)
-          claude -p "You are my content factory. Using the claude-content-skills + agent-reach skills: \
-            (1) find what's trending in the '$NICHE' niche on Reddit/X, \
-            (2) pick a proven viral reel FORMAT to model, \
-            (3) write an ORIGINAL carousel.json in my brand voice (see auto-generate/config.yml), \
-            (4) render it with the remotion/ project to out/reel.mp4. \
-            Every on-screen number must be REAL. Do NOT post - leave it for review." \
-            --dangerously-skip-permissions || echo "generation step is a template - wire your skills/keys"
-
       - name: Commit the draft for review
         run: |
           git config user.name "autopilot"
@@ -46,4 +31,21 @@ jobs:
 
       - name: Post it (only when AUTO_POST=true)
         if: ${{ env.AUTO_POST == 'true' }}
-        run: claude -p "Publish out/reel.mp4 to Instagram via the Composio MCP, then wire the CTA keyword."
+        run: |
+          echo "Calling Composio MCP directly (no paid Anthropic API needed)..."
+          curl -sS -X POST "https://connect.composio.dev/mcp" \
+            -H "Content-Type: application/json" \
+            -H "x-api-key: $COMPOSIO_API_KEY" \
+            -d '{
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "COMPOSIO_PROXY_EXECUTE",
+                "arguments": {
+                  "toolkit_slug": "instagram",
+                  "endpoint": "/'"$IG_BUSINESS_ACCOUNT_ID"'?fields=id,username",
+                  "method": "GET"
+                }
+              }
+            }'
